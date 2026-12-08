@@ -85,10 +85,10 @@
         nav{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:20px;pointer-events:none}
         .nav-container{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative}
         .nav-logo{font-size:13pt;font-weight:700;letter-spacing:.5px;color:#0f172a;text-decoration:none;pointer-events:auto;transition:opacity .4s ease,transform .4s ease}
-        nav.scrolled .nav-logo{opacity:0;pointer-events:none;transform:translateY(-4px)}
+        nav.scrolled .nav-logo:not(:focus){opacity:0;pointer-events:none;transform:translateY(-4px)}
         .nav-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:5px 8px;box-shadow:0 4px 24px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8);pointer-events:auto;opacity:1;transition:opacity .3s ease,background .4s ease,box-shadow .4s ease}
         nav.scrolled .nav-links{background:rgba(250,248,245,.82);box-shadow:0 8px 32px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.9)}
-        nav.nav-hidden .nav-links{opacity:0;pointer-events:none}
+        nav.nav-hidden .nav-links:not(:focus-within){opacity:0;pointer-events:none}
         .nav-links a{color:#334155;text-decoration:none;font-size:9pt;font-weight:500;letter-spacing:.3px;padding:6px 14px;border-radius:999px;transition:background .2s,color .2s;white-space:nowrap}
         .nav-links a:hover{background:rgba(15,23,42,.07);color:#0f172a}
         
@@ -764,7 +764,9 @@
         var isScrolling = false;
         navLinks.addEventListener('mouseenter', function() { isHoveringLinks = true; clearTimeout(hideTimer); nav.classList.remove('nav-hidden'); });
         navLinks.addEventListener('mouseleave', function() { isHoveringLinks = false; if (isScrolling && window.scrollY > 60) { scheduleHide(); } });
-        function scheduleHide() { clearTimeout(hideTimer); hideTimer = setTimeout(function() { if (!isHoveringLinks) { nav.classList.add('nav-hidden'); isScrolling = false; } }, 1000); }
+        navLinks.addEventListener('focusin', function() { clearTimeout(hideTimer); nav.classList.remove('nav-hidden'); });
+        navLinks.addEventListener('focusout', function(event) { if (!navLinks.contains(event.relatedTarget) && window.scrollY > 60) { scheduleHide(); } });
+        function scheduleHide() { clearTimeout(hideTimer); hideTimer = setTimeout(function() { if (!isHoveringLinks && !navLinks.contains(document.activeElement)) { nav.classList.add('nav-hidden'); isScrolling = false; } }, 1000); }
         window.addEventListener('scroll', function() {
             var y = window.scrollY; isScrolling = true;
             if (y > 60) { nav.classList.add('scrolled'); } else { clearTimeout(hideTimer); isScrolling = false; isHoveringLinks = false; nav.classList.remove('scrolled'); nav.classList.remove('nav-hidden'); btn.classList.remove('visible'); return; }
